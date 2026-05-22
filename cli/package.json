@@ -1,0 +1,21 @@
+{
+  "name": "claude-fetchgen-cli",
+  "version": "1.0.0",
+  "description": "Claude-FETCHGen CLI - API 測試工具命令列介面",
+  "main": "bin/fetchgen.js",
+  "bin": {
+    "fetchgen": "./bin/fetchgen.js"
+  },
+  "scripts": {
+    "test": "node bin/fetchgen.js --help"
+  },
+  "dependencies": {
+    "commander": "^11.1.0",
+    "chalk": "^4.1.2",
+    "axios": "^1.6.2",
+    "ora": "^5.4.1"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}
