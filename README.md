@@ -88,7 +88,7 @@ Claude-FETCHGen/
 │       └── utils/        # 工具函數 (requestParser, mockGenerator)
 ├── frontend/             # React + Vite 前端
 │   └── src/
-│       ├── pages/        # 頁面���件
+│       ├── pages/        # 頁面元組件
 │       ├── components/   # 共用組件
 │       ├── services/     # API 客戶端
 │       └── types/        # TypeScript 類型
