@@ -1,5 +1,3 @@
-<div align="center">
-
 # Claude-FETCHGen
 
 **API 串接測試工具 — 攔截請求、模擬響應、驗證規格**
@@ -13,8 +11,6 @@
 [![Tests](https://img.shields.io/badge/tests-20%20passed-brightgreen.svg)](./backend/test)
 
 [Features](#-功能特色--features) · [Architecture](#-系統架構--architecture) · [Project Structure](#-專案結構--project-structure) · [Quick Start](#-快速開始--quick-start) · [API](#-api-文件--api-reference) · [Security](#-安全性--security)
-
-</div>
 
 ---
 
@@ -334,8 +330,4 @@ This project is licensed under the **MIT License** — see [LICENSE](./LICENSE).
 
 ---
 
-<div align="center">
-
 Made with ❤️ for API testing · 用 ❤️ 為 API 測試而造
-
-</div>
