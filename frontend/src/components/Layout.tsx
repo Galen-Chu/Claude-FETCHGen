@@ -6,6 +6,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
   const navItems = [
     { path: '/', label: '儀表板', icon: '📊' },
     { path: '/mock', label: 'Mock 規則', icon: '🎭' },
+    { path: '/requests', label: '請求歷史', icon: '📨' },
     { path: '/schema', label: 'Schema 管理', icon: '📋' },
     { path: '/test', label: '測試執行', icon: '▶️' },
   ];

@@ -6,11 +6,11 @@
 const Ajv = require('ajv');
 const addFormats = require('ajv-formats');
 
-// 初始化 AJV
+// 初始化 AJV（嚴格模式：不自動轉換型別，避免掩蓋真實的驗證錯誤）
 const ajv = new Ajv({
   allErrors: true,
   verbose: true,
-  coerceTypes: true // 自動轉換類型
+  coerceTypes: false
 });
 
 // 添加常用格式驗證
@@ -149,14 +149,18 @@ function validateXML(xmlSchema, xmlString) {
 /**
  * 保存 Schema
  * @param {string} id - Schema ID
- * @param {object} schema - Schema 定義
+ * @param {object} schema - Schema 定義（包含 name/type 等中繼資料）
  */
 function saveSchema(id, schema) {
+  const existing = schemaStore.get(id);
+  const type = schema.type || (schema.format === 'xml' ? 'xml' : 'json');
   schemaStore.set(id, {
     id,
     schema,
-    type: schema.format === 'xml' ? 'xml' : 'json',
-    createdAt: new Date().toISOString()
+    name: schema.name || (existing && existing.name) || id,
+    type,
+    createdAt: existing ? existing.createdAt : new Date().toISOString(),
+    updatedAt: new Date().toISOString()
   });
 }
 
@@ -177,8 +181,10 @@ function getSchema(id) {
 function getAllSchemas() {
   return Array.from(schemaStore.values()).map(s => ({
     id: s.id,
+    name: s.name,
     type: s.type,
-    createdAt: s.createdAt
+    createdAt: s.createdAt,
+    updatedAt: s.updatedAt
   }));
 }
 

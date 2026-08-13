@@ -8,7 +8,12 @@ const { requestLogger } = require('./middleware/logger');
 const app = express();
 const PORT = process.env.PORT || 3001;
 
-app.use(cors());
+// CORS：可透過 FETCHGEN_CORS_ORIGIN 設定允許的來源（逗號分隔），預設允許全部（本機開發）
+const corsOrigin = process.env.FETCHGEN_CORS_ORIGIN;
+const corsOptions = corsOrigin && corsOrigin !== '*'
+  ? { origin: corsOrigin.split(',').map((s) => s.trim()) }
+  : {};
+app.use(cors(corsOptions));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(requestLogger);
@@ -20,6 +25,11 @@ app.use('/api/test', testRoutes);
 
 // 健康檢查
 app.get('/health', (req, res) => {
+  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+});
+
+// 給前端（經過 /api 前綴）使用的健康檢查別名
+app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 

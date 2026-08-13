@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { mockRulesApi, schemaApi, testApi } from '../services/api';
+import { mockRulesApi, schemaApi, testApi, healthApi } from '../services/api';
 import { Link } from 'react-router-dom';
 
 const Dashboard = () => {
@@ -22,6 +22,15 @@ const Dashboard = () => {
     queryKey: ['test-reports'],
     queryFn: testApi.listReports
   });
+
+  const { data: health, isError: healthError } = useQuery({
+    queryKey: ['health'],
+    queryFn: healthApi.check,
+    refetchInterval: 10000,
+    retry: 0
+  });
+
+  const backendOk = Boolean(health?.status === 'ok');
 
   const stats = [
     {
@@ -134,13 +143,22 @@ const Dashboard = () => {
           <h2 className="text-lg font-semibold text-gray-800 mb-4">系統狀態</h2>
           <div className="space-y-3">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 bg-green-500 rounded-full"></span>
-              <span className="text-gray-600">後端 API 服務正常</span>
+              <span className={`w-2 h-2 rounded-full ${backendOk ? 'bg-green-500' : 'bg-red-500'}`}></span>
+              <span className="text-gray-600">
+                後端 API 服務{backendOk ? '正常' : healthError ? '無法連線' : '檢查中…'}
+              </span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 bg-green-500 rounded-full"></span>
-              <span className="text-gray-600">代理服務運行中</span>
+              <span className={`w-2 h-2 rounded-full ${backendOk ? 'bg-green-500' : 'bg-red-500'}`}></span>
+              <span className="text-gray-600">
+                {backendOk ? '代理服務運行中' : '代理服務未就緒'}
+              </span>
             </div>
+            {health?.timestamp && (
+              <p className="text-xs text-gray-400 mt-2">
+                最後回應：{new Date(health.timestamp).toLocaleTimeString('zh-TW')}
+              </p>
+            )}
           </div>
         </div>
       </div>

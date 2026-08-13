@@ -10,12 +10,12 @@
     "test": "node bin/fetchgen.js --help"
   },
   "dependencies": {
-    "commander": "^11.1.0",
+    "commander": "^12.1.0",
     "chalk": "^4.1.2",
-    "axios": "^1.6.2",
+    "axios": "^1.7.9",
     "ora": "^5.4.1"
   },
   "engines": {
-    "node": ">=14.0.0"
+    "node": ">=18.0.0"
   }
 }

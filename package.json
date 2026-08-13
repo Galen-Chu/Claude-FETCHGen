@@ -2,16 +2,22 @@
   "name": "claude-fetchgen",
   "version": "1.0.0",
   "description": "API串接測試工具 - 攔截請求、模擬響應、驗證規格",
+  "private": true,
   "scripts": {
-    "backend": "cd backend && npm start",
-    "frontend": "cd frontend && npm run dev",
+    "backend": "npm --prefix backend start",
+    "frontend": "npm --prefix frontend run dev",
     "dev": "concurrently \"npm run backend\" \"npm run frontend\"",
-    "install:all": "npm install && cd backend && npm install && cd ../frontend && npm install"
+    "install:all": "npm install && npm --prefix backend install && npm --prefix frontend install && npm --prefix cli install",
+    "test": "npm --prefix backend test",
+    "build": "npm --prefix frontend run build"
   },
   "keywords": ["api", "test", "proxy", "mock"],
   "author": "Galen-Chu",
   "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "devDependencies": {
-    "concurrently": "^8.2.2"
+    "concurrently": "^9.1.0"
   }
 }

@@ -15,8 +15,11 @@
 ### 📱 多介面支持
 - **Web 介面** - 現代化的 React 前端，可視化操作
 - **CLI 工具** - 命令列介面，方便腳本化和 CI/CD 整合
+- **請求歷史** - 自動攔截並記錄所有經過代理的請求與回應，供事後檢視
 
 ## 🚀 快速開始
+
+> 需求：Node.js >= 20.19（前端使用 Vite 7）。後端本身僅需 Node >= 18。
 
 ### 安裝依賴
 
@@ -35,6 +38,17 @@ npm run dev
 npm run backend  # http://localhost:3001
 npm run frontend # http://localhost:5173
 ```
+
+### 環境變數
+
+可建立 `.env`（參考 `.env.example`）：
+
+| 變數 | 預設 | 說明 |
+|------|------|------|
+| `PORT` | `3001` | 後端服務埠號 |
+| `FETCHGEN_ALLOW_PRIVATE_TARGETS` | `false` | 是否允許代理指向私網／保留網段（本機開發連內網服務時設 `true`） |
+| `FETCHGEN_CORS_ORIGIN` | `*` | CORS 允許的來源，逗號分隔；留空或 `*` 代表允許全部 |
+| `FETCHGEN_API_URL` | `/api` | （CLI）後端 API 位址 |
 
 ## 📖 使用範例
 
@@ -126,6 +140,13 @@ Claude-FETCHGen/
 | POST | `/api/test/schemas` | 創建 Schema |
 | POST | `/api/test/validate` | 驗證資料符合 Schema |
 
+## 🔐 安全性
+
+- **安全的 fetch 解析**：`generate/from-fetch` �� AST（acorn）解析物件字面量，只允許純資料節點（物件／陣列／字面量／負數），任何成員存取、函式呼叫或識別字都會被拒絕，避免任意程式碼執行（RCE）。
+- **SSRF 防護**：代理預設拒絕指向私網／保留網段（RFC1918、link-local、雲端 metadata 端點、localhost 等）的目標。本機開發需要連內網服務時，設定 `FETCHGEN_ALLOW_PRIVATE_TARGETS=true`。
+- **可設定 CORS**：透過 `FETCHGEN_CORS_ORIGIN` 限制允許的來源。
+- **嚴格 Schema 驗證**：AJV 採 `coerceTypes: false`，不自動轉換型別以反映真實的驗證結果。
+
 ## 🛠️ 開發
 
 ```bash
@@ -137,6 +158,16 @@ cd frontend && npm run dev
 
 # 建構前端
 cd frontend && npm run build
+```
+
+### 測試
+
+```bash
+# 後端單元測試（Vitest）— 包含安全回歸測試（RCE / ReDoS / mock 查找）
+npm test
+
+# 前端建構（含 TypeScript 型別檢查）
+npm run build
 ```
 
 ## 📝 License

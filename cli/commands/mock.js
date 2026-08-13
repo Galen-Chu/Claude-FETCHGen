@@ -15,7 +15,7 @@ async function add(url, options) {
     const response = await axios.post(`${API_URL}/api/mock/rules`, {
       method: options.method.toUpperCase(),
       url,
-      statusCode: parseInt(options.status),
+      statusCode: parseInt(options.status, 10) || 200,
       response: options.response ? JSON.parse(options.response) : { status: 'ok' },
       description: options.description || `Mock for ${url}`
     });

@@ -69,11 +69,30 @@ function clearRequestStore() {
   requestStore.clear();
 }
 
+/**
+ * 依 method + url 查找已啟用的 mock 規則
+ * 規則以 id 為 key 儲存，因此代理需遍歷比對而非直接 get('METHOD:url')
+ * method 可使用 '*' 萬用字元；url 採精確比對
+ * @param {string} method - HTTP 方法
+ * @param {string} url - 完整目標 URL
+ * @returns {object|null} 符合的 mock 規則
+ */
+function findMockRule(method, url) {
+  const upper = method.toUpperCase();
+  for (const rule of mockRules.values()) {
+    if (!rule.enabled) continue;
+    if (rule.method !== '*' && rule.method !== upper) continue;
+    if (rule.url === url) return rule;
+  }
+  return null;
+}
+
 module.exports = {
   requestLogger,
   getRequestStore,
   getRequestById,
   clearRequestStore,
   requestStore,
-  mockRules
+  mockRules,
+  findMockRule
 };

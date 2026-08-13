@@ -2,6 +2,9 @@
  * 請求解析器 - 從 HTTP URL 或 fetch 指令中提取資訊
  */
 
+const acorn = require('acorn');
+const { v4: uuidv4 } = require('uuid');
+
 /**
  * 解析 HTTP URL，提取請求資訊
  * @param {string} urlString - 完整的 HTTP URL
@@ -156,22 +159,64 @@ function parseFromFetch(fetchCode) {
 }
 
 /**
- * 簡單的 JS 物件字串解析
+ * 安全的 JS 物件字面量解析
+ *
+ * 以往使用 `new Function` 會在 Node 全域作用域中執行任意程式碼（可經由
+ * `process` 觸發 RCE）。這裡改用 acorn 將字串解析為 AST，只允許純資料節點
+ *（物件、陣列、字面量、負數），任何成員存取、函式呼叫或識別字都會被拒絕。
+ *
  * @param {string} objStr - 物件字串
  * @returns {object} 解析後的物件
  */
 function parseJSObject(objStr) {
-  try {
-    // 移除註解和換行
-    const cleaned = objStr
-      .replace(/\/\/.*$/gm, '')
-      .replace(/\n/g, '')
-      .trim();
+  // 移除單行註解
+  const cleaned = objStr.replace(/\/\/.*$/gm, '').trim();
 
-    // 使用 Function 建構式安全解析
-    return new Function(`return (${cleaned})`)();
+  try {
+    const ast = acorn.parse(`(${cleaned})`, { ecmaVersion: 2022 });
+    return evalLiteralNode(ast.body[0].expression);
   } catch (error) {
     return { _parseError: error.message, _raw: objStr };
+  }
+}
+
+/**
+ * 遞迴評估 AST 節點，僅允許資料結構
+ * @param {object} node - acorn AST 節點
+ * @returns {*} 對應的 JS 值
+ */
+function evalLiteralNode(node) {
+  switch (node.type) {
+    case 'ObjectExpression': {
+      const obj = {};
+      for (const prop of node.properties) {
+        if (prop.type !== 'Property' || prop.computed) {
+          throw new Error(`Unsupported property: ${prop.type}`);
+        }
+        const key = prop.key.type === 'Identifier' ? prop.key.name : prop.key.value;
+        obj[key] = evalLiteralNode(prop.value);
+      }
+      return obj;
+    }
+    case 'ArrayExpression':
+      return node.elements.map((el) => (el === null ? null : evalLiteralNode(el)));
+    case 'Literal':
+      // 字串、數字、布林、null
+      return node.value;
+    case 'UnaryExpression':
+      // 僅允許數字的負號，例如 -123
+      if (node.operator === '-' &&
+        node.argument.type === 'Literal' &&
+        typeof node.argument.value === 'number') {
+        return -node.argument.value;
+      }
+      throw new Error(`Unsupported unary operator: ${node.operator}`);
+    case 'Identifier':
+      if (node.name === 'undefined') return undefined;
+      throw new Error(`Identifier not allowed: ${node.name}`);
+    default:
+      // 拒絕 MemberExpression / CallExpression / ArrowFunctionExpression 等
+      throw new Error(`Unsupported node type: ${node.type}`);
   }
 }
 
@@ -251,12 +296,13 @@ function generateDescription(parsedRequest) {
  * 生成唯一 ID
  */
 function generateId() {
-  return Date.now().toString(36) + Math.random().toString(36).substr(2);
+  return `rule_${uuidv4()}`;
 }
 
 module.exports = {
   parseFromURL,
   parseFromFetch,
+  parseJSObject,
   parseXMLQueryString,
   generateMockRule,
   generateId

@@ -8,13 +8,23 @@ import type {
   Schema,
   TestSuite,
   TestReport,
-  ValidationResult
+  ValidationResult,
+  RequestRecord,
+  HealthStatus
 } from '../types/api';
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || '/api',
   timeout: 30000
 });
+
+// Health check（後端同時提供 /health 與 /api/health）
+export const healthApi = {
+  check: async (): Promise<HealthStatus> => {
+    const { data } = await api.get('/health', { timeout: 5000 });
+    return data;
+  }
+};
 
 // Mock Rules API
 export const mockRulesApi = {
@@ -100,8 +110,12 @@ export const schemaApi = {
     return data.data;
   },
 
-  create: async (schema: Omit<Schema, '$id'>): Promise<Schema> => {
-    const { data } = await api.post('/test/schemas', schema);
+  create: async (input: {
+    name: string;
+    type?: 'json' | 'xml';
+    schema: Record<string, unknown>;
+  }): Promise<{ id: string; name: string; type: string }> => {
+    const { data } = await api.post('/test/schemas', input);
     return data.data;
   },
 
@@ -158,6 +172,23 @@ export const testApi = {
   getReport: async (id: string): Promise<TestReport> => {
     const { data } = await api.get(`/test/reports/${id}`);
     return data.data;
+  }
+};
+
+// Request History API
+export const requestsApi = {
+  list: async (limit = 100): Promise<RequestRecord[]> => {
+    const { data } = await api.get('/proxy/requests', { params: { limit } });
+    return data.data;
+  },
+
+  get: async (id: string): Promise<RequestRecord> => {
+    const { data } = await api.get(`/proxy/requests/${id}`);
+    return data.data;
+  },
+
+  clearAll: async (): Promise<void> => {
+    await api.delete('/proxy/requests');
   }
 };
 

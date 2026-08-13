@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { mockRulesApi } from '../services/api';
-import type { MockRule, CreateMockRuleRequest } from '../types/api';
+import type { CreateMockRuleRequest } from '../types/api';
 
 const MockEditor = () => {
   const navigate = useNavigate();
@@ -293,7 +293,10 @@ const MockEditor = () => {
                   <input
                     type="number"
                     value={formData.statusCode}
-                    onChange={(e) => setFormData({ ...formData, statusCode: parseInt(e.target.value) })}
+                    onChange={(e) => {
+                      const v = parseInt(e.target.value, 10);
+                      setFormData({ ...formData, statusCode: Number.isFinite(v) ? v : 200 });
+                    }}
                     className="w-full p-2 border border-gray-300 rounded-lg"
                     min="100"
                     max="599"
@@ -335,7 +338,10 @@ const MockEditor = () => {
                 <input
                   type="number"
                   value={formData.delay}
-                  onChange={(e) => setFormData({ ...formData, delay: parseInt(e.target.value) })}
+                  onChange={(e) => {
+                    const v = parseInt(e.target.value, 10);
+                    setFormData({ ...formData, delay: Number.isFinite(v) ? v : 0 });
+                  }}
                   className="w-full p-2 border border-gray-300 rounded-lg"
                   min="0"
                 />

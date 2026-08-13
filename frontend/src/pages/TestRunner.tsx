@@ -1,7 +1,9 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { testApi } from '../services/api';
 
 const TestRunner = () => {
+  const queryClient = useQueryClient();
+
   const { data: suites, isLoading } = useQuery({
     queryKey: ['test-suites'],
     queryFn: testApi.listSuites
@@ -10,6 +12,13 @@ const TestRunner = () => {
   const { data: reports } = useQuery({
     queryKey: ['test-reports'],
     queryFn: testApi.listReports
+  });
+
+  const runMutation = useMutation({
+    mutationFn: testApi.runSuite,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['test-reports'] });
+    }
   });
 
   return (
@@ -66,8 +75,12 @@ const TestRunner = () => {
                   <h3 className="font-medium text-gray-900">{suite.name}</h3>
                   <p className="text-sm text-gray-500">{suite.tests.length} 個測試</p>
                 </div>
-                <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
-                  執行
+                <button
+                  onClick={() => runMutation.mutate(suite.id)}
+                  disabled={runMutation.isPending}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-400"
+                >
+                  {runMutation.isPending && runMutation.variables === suite.id ? '執行中...' : '執行'}
                 </button>
               </div>
             ))}

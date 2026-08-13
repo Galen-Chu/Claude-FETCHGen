@@ -16,16 +16,10 @@ function generateSimilar(baseRule, variations) {
   for (const variation of variations) {
     const newRule = cloneRule(baseRule);
 
-    // URL 替換
+    // URL 替換（使用字面字串替換，避免將使用者輸入編譯成正規表達式造成 ReDoS）
     if (variation.replace && variation.with) {
-      newRule.url = newRule.url.replace(
-        new RegExp(variation.replace, 'g'),
-        variation.with
-      );
-      newRule.description = newRule.description.replace(
-        new RegExp(variation.replace, 'g'),
-        variation.with
-      );
+      newRule.url = newRule.url.split(variation.replace).join(variation.with);
+      newRule.description = newRule.description.split(variation.replace).join(variation.with);
     }
 
     // 路徑替換
