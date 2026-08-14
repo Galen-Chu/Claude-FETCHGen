@@ -317,10 +317,12 @@ npm run build
 
 ## 📝 授權 / License
 
-本專案以 **MIT License** 授權 — 詳見 [LICENSE](./LICENSE)。
-This project is licensed under the **MIT License** — see [LICENSE](./LICENSE).
-
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+
+本專案採 [MIT 授權](https://opensource.org/licenses/MIT)。
+Released under the [MIT License](https://opensource.org/licenses/MIT) — see [LICENSE](LICENSE).
+
+Copyright (c) 2026 FETCHGen Team.
 
 ---
 
@@ -329,5 +331,4 @@ This project is licensed under the **MIT License** — see [LICENSE](./LICENSE).
 **Galen-Chu**
 
 ---
-
-Made with ❤️ for API testing · 用 ❤️ 為 API 測試而造
+**Updated:** 2026-08-14
